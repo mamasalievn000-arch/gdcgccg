@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Регистрация в информационной системе</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#eef2f6; --surface:#ffffff; --ink:#14222e; --muted:#5a6b7a; --line:#c9d3dd;
+  --accent:#0f5c8c; --accent-ink:#ffffff; --err:#b3261e; --ok:#1d6b45;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e161d; --surface:#16212b; --ink:#e6edf3; --muted:#9aabba; --line:#2b3b49;
+    --accent:#5db0e6; --accent-ink:#06141d; --err:#ff8a80; --ok:#6fd3a0; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e161d; --surface:#16212b; --ink:#e6edf3; --muted:#9aabba; --line:#2b3b49;
+  --accent:#5db0e6; --accent-ink:#06141d; --err:#ff8a80; --ok:#6fd3a0; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:32px 16px 48px}
+h1{font-size:1.6rem;line-height:1.25;margin:0 0 6px;font-weight:600}
+.lead{color:var(--muted);margin:0 0 24px}
+form{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:6px;padding:24px}
+.field{margin-bottom:20px}
+label{display:block;font-weight:500;margin-bottom:6px}
+.req{color:var(--err)}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px 12px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.error{display:none;color:var(--err);font-size:.875rem;margin-top:4px}
+.field.invalid .error{display:block}
+.field.invalid input,.field.invalid select{border-color:var(--err)}
+.actions{display:flex;gap:12px;align-items:center;margin-top:8px}
+button{font:inherit;font-weight:500;border-radius:4px;padding:10px 20px;cursor:pointer}
+.primary{background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent)}
+.ghost{background:transparent;color:var(--accent);border:1px solid transparent}
+.note{color:var(--muted);font-size:.8125rem;margin-top:16px}
+.done{display:none;color:var(--ok);font-weight:500;margin-top:16px}
+h2{font-size:1.1rem;margin:36px 0 12px}
+.table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:.9375rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:0}
+.empty{padding:16px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Регистрация в информационной системе</h1>
+  <p class="lead">Заполните все поля. Обязательные поля отмечены звёздочкой.</p>
+
+  <form id="f" novalidate>
+    <div class="field">
+      <label for="name">Имя и фамилия <span class="req">*</span></label>
+      <input id="name" name="name" autocomplete="name" required>
+      <div class="error">Введите имя и фамилию.</div>
+    </div>
+    <div class="field">
+      <label for="email">Электронная почта <span class="req">*</span></label>
+      <input id="email" name="email" type="email" autocomplete="email" required>
+      <div class="error">Введите адрес в формате name@example.com.</div>
+    </div>
+    <div class="field">
+      <label for="role">Роль пользователя <span class="req">*</span></label>
+      <select id="role" name="role" required>
+        <option value="">Выберите роль</option>
+        <option>Администратор</option>
+        <option>Преподаватель</option>
+        <option>Студент</option>
+      </select>
+      <div class="error">Выберите роль.</div>
+    </div>
+    <div class="field">
+      <label for="group">Название группы <span class="req">*</span></label>
+      <input id="group" name="group" required>
+      <div class="error">Введите название группы.</div>
+    </div>
+    <div class="field">
+      <label for="date">Дата регистрации <span class="req">*</span></label>
+      <input id="date" name="date" type="date" required>
+      <div class="error">Укажите дату.</div>
+    </div>
+    <div class="actions">
+      <button class="primary" type="submit">Зарегистрироваться</button>
+      <button class="ghost" type="reset" id="reset">Очистить форму</button>
+    </div>
+    <div class="done" id="done" role="status">Регистрация сохранена.</div>
+    <p class="note">Не вводите пароли в этой форме.</p>
+  </form>
+
+  <h2>Зарегистрированные пользователи</h2>
+  <div class="table-wrap" id="list"></div>
+</main>
+
+<script>
+(function(){
+  var KEY = "is-registrations";
+  var f = document.getElementById("f");
+  var list = document.getElementById("list");
+  var done = document.getElementById("done");
+  var dateEl = document.getElementById("date");
+
+  function today(){
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function load(){
+    try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; }
+  }
+  function save(rows){
+    try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch(e){}
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function fmt(iso){
+    var p = iso.split("-");
+    return p.length === 3 ? p[2] + "." + p[1] + "." + p[0] : iso;
+  }
+  function render(){
+    var rows = load();
+    if(!rows.length){
+      list.innerHTML = '<div class="empty">Пока никто не зарегистрирован.</div>';
+      return;
+    }
+    list.innerHTML = '<table><thead><tr><th>Имя</th><th>Почта</th><th>Роль</th><th>Группа</th><th>Дата</th></tr></thead><tbody>' +
+      rows.map(function(r){
+        return "<tr><td>"+esc(r.name)+"</td><td>"+esc(r.email)+"</td><td>"+esc(r.role)+"</td><td>"+esc(r.group)+"</td><td>"+esc(fmt(r.date))+"</td></tr>";
+      }).join("") + "</tbody></table>";
+  }
+  function valid(el){
+    var ok = el.value.trim() !== "" && (el.type !== "email" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()));
+    el.closest(".field").classList.toggle("invalid", !ok);
+    return ok;
+  }
+
+  dateEl.value = today();
+  render();
+
+  f.addEventListener("submit", function(e){
+    e.preventDefault();
+    var ok = true;
+    f.querySelectorAll("[required]").forEach(function(el){ if(!valid(el)) ok = false; });
+    if(!ok){ f.querySelector(".invalid input, .invalid select").focus(); return; }
+    var rows = load();
+    rows.push({
+      name: f.name.value.trim(), email: f.email.value.trim(), role: f.role.value,
+      group: f.group.value.trim(), date: f.date.value
+    });
+    save(rows);
+    render();
+    f.reset();
+    dateEl.value = today();
+    done.style.display = "block";
+  });
+  f.addEventListener("input", function(e){
+    done.style.display = "none";
+    if(e.target.closest(".invalid")) valid(e.target);
+  });
+  f.addEventListener("reset", function(){
+    f.querySelectorAll(".invalid").forEach(function(n){ n.classList.remove("invalid"); });
+    done.style.display = "none";
+    setTimeout(function(){ dateEl.value = today(); }, 0);
+  });
+})();
+</script>
+</body>
+</html>
